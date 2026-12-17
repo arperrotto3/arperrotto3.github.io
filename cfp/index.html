@@ -150,6 +150,9 @@ input::placeholder{color:#6f6a60}
 .ptsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 12px}
 .er{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .er small{display:block;font-size:13px;color:var(--mute)}
+.sr{display:flex;gap:8px;align-items:stretch}.sr .tm{flex:1}.sr input{flex:none;width:78px;text-align:center;font-weight:700}
+.rs{min-width:1.8em;text-align:right;font:700 22px/1 var(--hd);font-variant-numeric:tabular-nums}.rt.w .rs{color:var(--goldhi)}.rt.l .rs{color:var(--mute)}
+.rl{padding:10px 0;border-bottom:1px solid var(--line)}.rl:last-child{border-bottom:0}.rl small{display:block;font-size:13px;color:var(--mute)}.rl b{color:var(--goldhi)}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(14,14,13,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .bar .wrap{display:flex;align-items:center;gap:12px}
 .prog{flex:1;display:grid;gap:6px;font-size:14px;font-weight:600}
@@ -219,7 +222,9 @@ function prune(m){for(const g of G){const v=m[g.id];if(v&&!teams(g,m).includes(v
 const isAdmin=()=>!!(ADMIN&&ME.uid&&ADMIN.uid===ME.uid);
 const mine=()=>ME.uid?ENTRIES.filter(e=>e.uid===ME.uid).sort((a,b)=>b.at-a.at)[0]||null:null;
 
-function view(){const m=META||{};return{name:String(m.name||'Bracket Challenge'),results:Object.assign({},m.results||{}),final:m.final==null?null:Number(m.final),pts:Object.assign({r1:1,qf:2,sf:4,f:8,wrong:0},m.pts||{}),entries:ENTRIES}}
+function view(){const m=META||{},sc=JSON.parse(JSON.stringify(m.scores||{})),f=sc.final?Object.values(sc.final).map(Number):[];return{name:String(m.name||'Bracket Challenge'),results:Object.assign({},m.results||{}),scores:sc,final:f.length===2&&f.every(Number.isFinite)?f[0]+f[1]:(m.final==null?null:Number(m.final)),pts:Object.assign({r1:1,qf:2,sf:4,f:8,wrong:0},m.pts||{}),entries:ENTRIES}}
+function pruneScores(m){for(const g of G){const s=m.scores[g.id];if(!s)continue;const t=teams(g,m.results),k=Object.keys(s).map(Number),w=m.results[g.id];if(!w||k.length!==2||!k.every(x=>t.includes(x))||(+s[w]<=+s[t[0]===w?t[1]:t[0]]))delete m.scores[g.id]}}
+const scoreOf=(s,g,t)=>{const x=s.scores[g.id];return x&&x[t]!=null?Number(x[t]):null};
 function norm(id,d){return{id,n:String(d.n||id).slice(0,24),p:prune(Object.assign({},d.p||{})),tb:typeof d.tb==='number'?d.tb:null,uid:String(d.uid||''),at:d.at&&d.at.toMillis?d.at.toMillis():(Number(d.at)||0)}}
 
 function out(s){const e=new Set();for(const g of G){const w=s.results[g.id];if(w){const[a,b]=teams(g,s.results);e.add(w===a?b:a)}}return e}
@@ -326,13 +331,16 @@ function standView(){const s=S,n=s.entries.length;let h=banner();
  if(!locked())return h+`<p class="lede">${pl(n,'bracket')} in so far. Everyone’s picks stay hidden until kickoff, Fri, Dec 18 at 8:00 PM ET.</p><div class="names">${s.entries.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(e=>`<span>${esc(e.n)}</span>`).join('')}</div>`+rules();
  const E=out(s);
  return h+'<p class="lede">Tap a name to see their picks.</p><div class="board">'+board(s).map(r=>{const k=r.e.id,ch=r.e.p.final,o=open.has(k);
-  return `<div class="ent${o?' open':''}"><button class="row${r.rk===1?' lead':''}" data-open="${esc(k)}" aria-expanded="${o}"><span class="rk${r.rk===1?' g':''}">${r.t?'T':''}${r.rk}</span><span class="who"><b>${esc(r.e.n)}</b><small>${r.c}–${r.x} · champ ${tn(ch)}${E.has(ch)?' (out)':''}</small></span><span class="pt"><b${r.rk===1?' class="g"':''}>${r.pts}</b><small>max ${r.max}</small></span></button>${o?detail(r.e,s,E):''}</div>`}).join('')+'</div>'+champs(s)+rules()}
+  return `<div class="ent${o?' open':''}"><button class="row${r.rk===1?' lead':''}" data-open="${esc(k)}" aria-expanded="${o}"><span class="rk${r.rk===1?' g':''}">${r.t?'T':''}${r.rk}</span><span class="who"><b>${esc(r.e.n)}</b><small>${r.c}–${r.x} · champ ${tn(ch)}${E.has(ch)?' (out)':''}</small></span><span class="pt"><b${r.rk===1?' class="g"':''}>${r.pts}</b><small>max ${r.max}</small></span></button>${o?detail(r.e,s,E):''}</div>`}).join('')+'</div>'+results(s)+champs(s)+rules()}
+function results(s){const done=G.filter(g=>s.results[g.id]);if(!done.length)return '';
+ return '<div class="panel"><h3>Results</h3>'+done.map(g=>{const w=s.results[g.id],[a,b]=teams(g,s.results),l=w===a?b:a,ws=scoreOf(s,g,w),ls=scoreOf(s,g,l);
+  return `<div class="rl"><span><small>${g.nm}</small><b>${tn(w)}</b> ${ws==null?'beat':ws+','} ${tn(l)}${ls==null?'':' '+ls}</span></div>`}).join('')+'</div>'}
 
 function split(g,s){const c={},n=s.entries.length;s.entries.forEach(e=>{const p=e.p[g.id];if(p)c[p]=(c[p]||0)+1});
  return '<div class="gp"><span>Group picked</span>'+Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,k])=>`<span><b>${tn(+t)}</b> ${Math.round(k/n*100)}%</span>`).join('')+'</div>'}
 function brView(){const s=S,show=locked()&&s.entries.length;let h=banner()+`<p class="lede">The real bracket. Winners move on as results come in${show?', with how the group picked each game':''}. Times are Eastern.</p><div class="res">`;
  R.forEach(([k,nm],ri)=>{h+=`<div><div class="round"><h2>${nm}</h2></div><div class="stk">`+G.filter(g=>g.r===ri).map(g=>{const[a,b]=teams(g,s.results),w=s.results[g.id];
-  return `<article class="game"><div class="meta"><b>${g.nm}</b><span>${g.at}</span></div>`+[[a,g.a],[b,g.b]].map(([t,x])=>t?`<div class="rt${w?(w===t?' w':' l'):''}">${chip(t)}${w===t?'<em>✓</em>':''}</div>`:`<div class="rt tbd">Winner of ${src(x)}</div>`).join('')+`<div class="where">${g.pl}</div>${show?split(g,s):''}</article>`}).join('')+'</div></div>'});
+  return `<article class="game"><div class="meta"><b>${g.nm}</b><span>${g.at}</span></div>`+[[a,g.a],[b,g.b]].map(([t,x])=>t?`<div class="rt${w?(w===t?' w':' l'):''}">${chip(t)}${scoreOf(s,g,t)==null?'':`<b class="rs">${scoreOf(s,g,t)}</b>`}${w===t?'<em>✓</em>':''}</div>`:`<div class="rt tbd">Winner of ${src(x)}</div>`).join('')+`<div class="where">${g.pl}</div>${show?split(g,s):''}</article>`}).join('')+'</div></div>'});
  return h+'</div>'}
 
 function comView(){const s=S;let h=banner();
@@ -341,9 +349,10 @@ function comView(){const s=S;let h=banner();
  if(!ADMIN)return h+`<div class="panel"><h3>Become the commissioner</h3><p class="small">Signed in as ${esc(ME.name||'you')}. The commissioner enters game results and can remove brackets. There’s only one, and it can’t be changed from this page later.</p><div class="btns"><button class="go" data-act="claim">Make me the commissioner</button><button class="ghost" data-act="signout">Sign out</button></div></div>`;
  if(!isAdmin())return h+`<div class="panel"><h3>Commissioner tools</h3><p class="small">Signed in as ${esc(ME.name||'you')}. ${esc(ADMIN.name||'Someone else')} runs this pool, so these tools are theirs.</p><div class="btns"><button class="ghost" data-act="signout">Sign out</button></div></div>`;
  h+=`<p class="lede">You run this pool${NET==='demo'?'':' as '+esc(ME.name||'commissioner')}. Changes save right away and everyone sees them.</p>`;
- h+=`<div class="panel"><h3>Game results</h3><p class="small">Tap the winner when a game ends. Changing a winner later clears any games that depended on it.</p>`+G.map(g=>{const[a,b]=teams(g,s.results),w=s.results[g.id];
-  return `<div class="cr"><div class="meta"><b>${g.nm}</b><span>${g.at}</span></div><div class="two">${[[a,g.a],[b,g.b]].map(([t,x])=>t?`<button class="tm${w===t?' on':''}" data-res="${g.id}" data-s="${t}" aria-pressed="${w===t}">${chip(t)}</button>`:`<div class="tm tbd">Winner of ${src(x)}</div>`).join('')}</div>${w?`<button class="link" data-res="${g.id}" data-s="0">Clear result</button>`:''}</div>`}).join('')+
-  `<label for="fin">Title game total points, for the tiebreaker</label><div class="inl"><input id="fin" type="number" inputmode="numeric" min="0" max="200" value="${s.final==null?'':esc(s.final)}"><button class="ghost" data-act="final">Save</button></div></div>`;
+ h+=`<div class="panel"><h3>Game results</h3><p class="small">When a game ends, type both teams’ points and tap Save final score. The winner is set from the score. You can also just tap the winner if you don’t have the score. Changing a winner later clears any games that depended on it.</p>`+G.map(g=>{const[a,b]=teams(g,s.results),w=s.results[g.id];
+  const ready=a&&b;
+  return `<div class="cr"><div class="meta"><b>${g.nm}</b><span>${g.at}</span></div><div class="two">${[[a,g.a],[b,g.b]].map(([t,x])=>t?`<div class="sr"><button class="tm${w===t?' on':''}" data-res="${g.id}" data-s="${t}" aria-pressed="${w===t}">${chip(t)}</button>${ready?`<input id="s-${g.id}-${t}" type="number" inputmode="numeric" min="0" max="150" placeholder="Pts" aria-label="${T[t][0]} score" value="${scoreOf(s,g,t)==null?'':scoreOf(s,g,t)}">`:''}</div>`:`<div class="tm tbd">Winner of ${src(x)}</div>`).join('')}</div>${ready?`<div class="btns"><button class="ghost" data-score="${g.id}">Save final score</button>${w?`<button class="link" data-res="${g.id}" data-s="0">Clear result</button>`:''}</div>`:''}</div>`}).join('')+
+  `<p class="small">Title game total for the tiebreaker: <b>${s.final==null?'fills in from the title game score':s.final+' points'}</b></p></div>`;
  h+=`<div class="panel"><h3>Scoring</h3><div class="ptsg">${R.map(([k,nm])=>`<label>${nm}<input id="p-${k}" type="number" inputmode="numeric" value="${P(s,k)}"></label>`).join('')}<label>Wrong pick<input id="p-wrong" type="number" value="${P(s,'wrong')}"></label></div><div class="btns"><button class="ghost" data-act="pts">Save scoring</button></div><p class="small">Put a negative number on wrong picks if you want misses to cost points.</p></div>`;
  h+=`<div class="panel"><h3>Pool name</h3><div class="inl"><input id="pn" maxlength="40" value="${esc(s.name)}" aria-label="Pool name"><button class="ghost" data-act="name">Save</button></div></div>`;
  h+=`<div class="panel"><h3>Brackets (${s.entries.length})</h3>`+(s.entries.length?s.entries.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(e=>
@@ -380,7 +389,7 @@ async function submit(){
   D.key=r.key;D.n=n;D.loaded=true;saveDraft();
   dlg(`<h3>${had?'Bracket updated':'You’re in'}</h3><p>${esc(n)}’s bracket is saved. You can change it on this device until kickoff.</p><div class="btns"><button class="go" data-act="board">See standings</button><button class="ghost" data-act="close">Close</button></div>`);render()}
  catch(x){closeDlg();toast(errMsg(x))}}
-async function meta(fn,msg){const s=view(),m={name:s.name,results:s.results,final:s.final,pts:s.pts};fn(m);prune(m.results);
+async function meta(fn,msg){const s=view(),m={name:s.name,results:s.results,scores:s.scores,final:s.final,pts:s.pts};fn(m);prune(m.results);pruneScores(m);{const f=m.scores.final;m.final=f?Object.values(f).reduce((a,b)=>a+Number(b),0):null}
  try{await timeout(store.setMeta(m),15000);toast(msg||'Saved')}catch(x){toast(errMsg(x))}}
 async function act(a,b){
  if(a==='submit')return submit();
@@ -391,7 +400,6 @@ async function act(a,b){
   if(a==='google'){await store.signInGoogle();toast('Signed in')}
   else if(a==='signout'){await store.signOut();toast('Signed out')}
   else if(a==='claim'){await store.claim();toast('You’re the commissioner')}
-  else if(a==='final'){const v=$('fin').value.trim();await meta(m=>{m.final=v===''?null:Math.max(0,Math.round(+v)||0)})}
   else if(a==='pts'){const v={};for(const k of['r1','qf','sf','f','wrong']){const x=Math.round(+$('p-'+k).value);v[k]=Number.isFinite(x)?x:0}await meta(m=>{m.pts=v},'Scoring saved')}
   else if(a==='name'){const v=$('pn').value.trim().slice(0,40)||'Bracket Challenge';await meta(m=>{m.name=v},'Name saved')}
  }catch(x){toast(errMsg(x))}}
@@ -400,7 +408,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.tab){go(d.tab);return}
  if(d.g){if(locked())return;D.p[d.g]=+d.s;prune(D.p);saveDraft();render();return}
  if(d.open!=null){const k=d.open;if(open.has(k))open.delete(k);else open.add(k);render();return}
- if(d.res){if(!isAdmin())return;const g=d.res,w=+d.s||0;meta(m=>{if(w)m.results[g]=w;else delete m.results[g]},w?tn(w)+' wins':'Result cleared');return}
+ if(d.res){if(!isAdmin())return;const g=d.res,w=+d.s||0;meta(m=>{if(w)m.results[g]=w;else{delete m.results[g];delete m.scores[g]}},w?tn(w)+' wins':'Result cleared');return}
+ if(d.score){if(!isAdmin())return;const g=GN[d.score],[a,b]=teams(g,view().results),va=$('s-'+g.id+'-'+a).value.trim(),vb=$('s-'+g.id+'-'+b).value.trim();
+  if(va===''||vb===''){toast('Type both scores first');return}
+  const x=Math.round(+va),y=Math.round(+vb);if(!(x>=0&&y>=0&&x<=150&&y<=150)){toast('Scores should be 0 to 150');return}if(x===y){toast('Scores can’t be tied. Football goes to overtime.');return}
+  const w=x>y?a:b;meta(m=>{m.results[g.id]=w;m.scores[g.id]={[a]:x,[b]:y}},tn(w)+' wins '+Math.max(x,y)+'–'+Math.min(x,y));return}
  if(d.rm){const k=d.rm;if(rmArm!==k){rmArm=k;render();return}rmArm='';if(store)timeout(store.delEntry(k),15000).then(()=>toast('Bracket removed'),x=>toast(errMsg(x)));return}
  if(d.act)act(d.act,b)});
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='nick'){D.n=t.value;saveDraft();$('bar').innerHTML=bar()}else if(t.id==='tb'){D.tb=t.value;saveDraft();$('bar').innerHTML=bar()}});
