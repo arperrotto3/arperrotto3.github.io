@@ -150,6 +150,10 @@ input::placeholder{color:#6f6a60}
 .ptsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 12px}
 .er{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .er small{display:block;font-size:13px;color:var(--mute)}
+.mk{margin-left:auto}.mk.ok{color:#0f6b33}.mk.bad{color:var(--bad)}.tm.on.x{background:#26120f;border-color:#6b2a24;color:var(--ink);box-shadow:none}.tm.on.x span{text-decoration:line-through;color:var(--mute)}.tm.on.x small{color:var(--mute)}
+.game.hit{border-color:#2f6b45}.game.miss{border-color:#5a2621}.won{padding:2px 4px 0;font-size:13px;color:var(--mute)}.won b{color:var(--ink)}
+.mine{border-color:var(--goldlo)}.ms{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ms div{display:grid;min-width:92px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}.ms b{font:700 28px/1 var(--hd)}.ms span{font-size:13px;color:var(--mute)}
+.names span.me{border-color:var(--goldlo);color:var(--goldhi)}.you{font-style:normal;font-size:12px;font-weight:700;padding:2px 7px;margin-left:6px;border-radius:999px;background:var(--gg);color:#140e02;vertical-align:2px}
 .sr{display:flex;gap:8px;align-items:stretch}.sr .tm{flex:1}.sr input{flex:none;width:78px;text-align:center;font-weight:700}
 .rs{min-width:1.8em;text-align:right;font:700 22px/1 var(--hd);font-variant-numeric:tabular-nums}.rt.w .rs{color:var(--goldhi)}.rt.l .rs{color:var(--mute)}
 .rl{padding:10px 0;border-bottom:1px solid var(--line)}.rl:last-child{border-bottom:0}.rl small{display:block;font-size:13px;color:var(--mute)}.rl b{color:var(--goldhi)}
@@ -168,7 +172,7 @@ footer p{margin:0 0 4px}
 @media(max-width:420px){.tabs button{padding:0 9px}}
 </style>
 <nav class="tabs" id="nav" aria-label="Sections"><div class="wrap">
- <button data-tab="picks" aria-current="page">My picks</button><button data-tab="standings">Standings</button><button data-tab="bracket">Bracket</button><button data-tab="commish">Commish</button>
+ <button data-tab="picks" aria-current="page">My bracket</button><button data-tab="standings">Standings</button><button data-tab="bracket">Bracket</button><button data-tab="commish">Commish</button>
 </div></nav>
 <main><div class="wrap" id="main"><p class="lede">Loading the bracket…</p></div></main>
 <div id="bar"></div>
@@ -306,17 +310,24 @@ function renderHead(){S=view();const n=S.entries.length,f=G.filter(g=>S.results[
  $('bar').innerHTML=bar()}
 
 const chip=s=>`<i style="--c:${T[s][1]}"></i><small>${s}</small><span>${T[s][0]}</span>`;
-function card(g,m,L){const[a,b]=teams(g,m),pk=m[g.id];
- return `<article class="game" id="c-${g.id}"><div class="meta"><b>${g.nm}</b><span>${g.at}</span></div>`+[[a,g.a],[b,g.b]].map(([s,x])=>s?`<button class="tm${pk===s?' on':''}" data-g="${g.id}" data-s="${s}" aria-pressed="${pk===s}"${L?' disabled':''}>${chip(s)}${pk===s?'<em>✓</em>':''}</button>`:`<div class="tm tbd">Winner of ${src(x)}</div>`).join('')+'</article>'}
+function card(g,m,L,E){const[a,b]=teams(g,m),pk=m[g.id],w=E?S.results[g.id]:0;
+ const mk=t=>pk!==t?'':w?(w===t?`<em class="mk ok">✓ +${P(S,R[g.r][0])}</em>`:`<em class="mk bad">✗${P(S,'wrong')?' '+P(S,'wrong'):''}</em>`):(E&&E.has(t)?'<em class="mk bad">out</em>':'<em>✓</em>');
+ let fin='';if(w){const[x,y]=teams(g,S.results),l=w===x?y:x,ws=scoreOf(S,g,w),ls=scoreOf(S,g,l);fin=`<div class="won">Final: <b>${tn(w)}</b> ${ws==null?'beat':ws+','} ${tn(l)}${ls==null?'':' '+ls}</div>`}
+ return `<article class="game${w?(pk===w?' hit':' miss'):''}" id="c-${g.id}"><div class="meta"><b>${g.nm}</b><span>${g.at}</span></div>`+[[a,g.a],[b,g.b]].map(([s,x])=>s?`<button class="tm${pk===s?((w&&w!==s)||(!w&&E&&E.has(s))?' on x':' on'):''}" data-g="${g.id}" data-s="${s}" aria-pressed="${pk===s}"${L?' disabled':''}>${chip(s)}${mk(s)}</button>`:`<div class="tm tbd">Winner of ${src(x)}</div>`).join('')+fin+'</article>'}
+const ord=n=>{const v=n%100;return n+(v>=11&&v<=13?'th':['th','st','nd','rd'][n%10]||'th')};
+function mySummary(me){const rows=board(S),r=rows.find(x=>x.e.id===me.id);if(!r)return '';const E=out(S),ch=me.p.final;
+ return `<div class="panel mine"><h3>${esc(me.n)}’s bracket</h3><div class="ms"><div><b class="g">${ord(r.rk)}</b><span>of ${rows.length}${r.t?', tied':''}</span></div><div><b class="g">${r.pts}</b><span>points</span></div><div><b class="g">${r.c}–${r.x}</b><span>right–wrong</span></div><div><b class="g">${r.max}</b><span>max possible</span></div></div><p class="small">Champion pick: <b>${tn(ch)}</b>${E.has(ch)?' (out)':''}. Each game below shows ✓ or ✗ once it’s final.</p></div>`}
 
 function banner(){if(NET==='error')return `<div class="panel note err"><b>Can’t reach the database right now.</b><p class="small">Refresh in a minute. If you run the pool, check that Firestore is created and the rules are published (${esc(NETMSG)}).</p></div>`;
  if(NET==='demo')return '<div class="panel note"><b>Preview mode.</b> The database isn’t connected yet, so anything you enter stays in this browser and no one else sees it.</div>';return ''}
 
-function picksView(){const L=locked(),me=mine();let h=banner();
- if(L)h+='<div class="panel note"><b>Picks are locked.</b> The playoff kicked off Fri, Dec 18. Check Standings to see where everyone stands.</div>';
+function picksView(){const L=locked(),me=mine(),E=L?out(S):null,m=L&&me?me.p:D.p;let h=banner();
+ if(L&&me)h+=mySummary(me);
+ else if(L)h+='<div class="panel note"><b>Picks are locked.</b> There’s no bracket saved on this phone. If you entered on another device, find your name on Standings.</div>';
  else if(me)h+=`<div class="panel note"><b>✓ Your bracket is in as ${esc(me.n)}.</b><p class="small">You can change picks until kickoff. Make your changes, then tap Update bracket. Use this same phone or computer to edit.</p></div>`;
  else h+='<p class="lede">Tap the team you think wins each game. Your quarterfinal, semifinal and title matchups fill in from your own picks, so start with the first round.</p>';
- R.forEach(([k,nm],ri)=>{h+=`<div class="round"><h2>${nm}</h2><span>${pl(P(S,k),'pt')} per correct pick</span></div><div class="games">${G.filter(g=>g.r===ri).map(g=>card(g,D.p,L)).join('')}</div>`});
+ R.forEach(([k,nm],ri)=>{h+=`<div class="round"><h2>${nm}</h2><span>${pl(P(S,k),'pt')} per correct pick</span></div><div class="games">${G.filter(g=>g.r===ri).map(g=>card(g,m,L,E)).join('')}</div>`});
+ if(L)return h;
  h+=`<div class="panel" id="you"><h3>Your entry</h3><label for="nick">Nickname</label><input id="nick" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="What your friends call you" value="${esc(D.n||'')}"${L?' disabled':''}><label for="tb">Tiebreaker: total points scored in the title game</label><input id="tb" type="number" inputmode="numeric" min="0" max="200" placeholder="For example, 51" value="${esc(D.tb==null?'':D.tb)}"${L?' disabled':''}><p class="small">No sign-in. Your nickname is how you show up on the leaderboard.</p>${L?'':`<div class="btns"><button class="go" data-act="submit">${me?'Update bracket':'Submit bracket'}</button></div>`}</div>`;
  return h}
 
@@ -328,10 +339,10 @@ function champs(s){const c={},n=s.entries.length,E=out(s);s.entries.forEach(e=>{
  return '<div class="panel"><h3>Who the group has winning it all</h3><div class="bars">'+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([t,k])=>`<div class="bx${E.has(+t)?' gone':''}"><span>${tn(+t)}${E.has(+t)?' <small>out</small>':''}</span><i><b style="width:${(k/n*100).toFixed(1)}%"></b></i><span>${k}</span></div>`).join('')+'</div></div>'}
 function standView(){const s=S,n=s.entries.length;let h=banner();
  if(!n)return h+'<div class="empty"><h2>No brackets yet</h2><p>Make your picks on the My picks tab and hit Submit. You’ll show up here right away.</p></div>'+rules();
- if(!locked())return h+`<p class="lede">${pl(n,'bracket')} in so far. Everyone’s picks stay hidden until kickoff, Fri, Dec 18 at 8:00 PM ET.</p><div class="names">${s.entries.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(e=>`<span>${esc(e.n)}</span>`).join('')}</div>`+rules();
+ if(!locked())return h+`<p class="lede">${pl(n,'bracket')} in so far. Picks stay hidden until kickoff, Fri, Dec 18 at 8:00 PM ET, so nobody can copy. Then this page becomes the leaderboard: rank, points and everyone’s picks with ✓ and ✗.</p><div class="names">${s.entries.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(e=>`<span${e.uid&&e.uid===ME.uid?' class="me"':''}>${esc(e.n)}${e.uid&&e.uid===ME.uid?' · you':''}</span>`).join('')}</div>`+rules();
  const E=out(s);
  return h+'<p class="lede">Tap a name to see their picks.</p><div class="board">'+board(s).map(r=>{const k=r.e.id,ch=r.e.p.final,o=open.has(k);
-  return `<div class="ent${o?' open':''}"><button class="row${r.rk===1?' lead':''}" data-open="${esc(k)}" aria-expanded="${o}"><span class="rk${r.rk===1?' g':''}">${r.t?'T':''}${r.rk}</span><span class="who"><b>${esc(r.e.n)}</b><small>${r.c}–${r.x} · champ ${tn(ch)}${E.has(ch)?' (out)':''}</small></span><span class="pt"><b${r.rk===1?' class="g"':''}>${r.pts}</b><small>max ${r.max}</small></span></button>${o?detail(r.e,s,E):''}</div>`}).join('')+'</div>'+results(s)+champs(s)+rules()}
+  return `<div class="ent${o?' open':''}"><button class="row${r.rk===1?' lead':''}" data-open="${esc(k)}" aria-expanded="${o}"><span class="rk${r.rk===1?' g':''}">${r.t?'T':''}${r.rk}</span><span class="who"><b>${esc(r.e.n)}${r.e.uid&&r.e.uid===ME.uid?' <i class="you">You</i>':''}</b><small>${r.c}–${r.x} · champ ${tn(ch)}${E.has(ch)?' (out)':''}</small></span><span class="pt"><b${r.rk===1?' class="g"':''}>${r.pts}</b><small>max ${r.max}</small></span></button>${o?detail(r.e,s,E):''}</div>`}).join('')+'</div>'+results(s)+champs(s)+rules()}
 function results(s){const done=G.filter(g=>s.results[g.id]);if(!done.length)return '';
  return '<div class="panel"><h3>Results</h3>'+done.map(g=>{const w=s.results[g.id],[a,b]=teams(g,s.results),l=w===a?b:a,ws=scoreOf(s,g,w),ls=scoreOf(s,g,l);
   return `<div class="rl"><span><small>${g.nm}</small><b>${tn(w)}</b> ${ws==null?'beat':ws+','} ${tn(l)}${ls==null?'':' '+ls}</span></div>`}).join('')+'</div>'}
