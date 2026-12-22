@@ -1,0 +1,57 @@
+@font-face{font-family:"Schibsted Grotesk";src:url(schibsted-grotesk.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Fredoka;src:url(fredoka-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--ink:#1f1a2b;--soft:#5d566b;--line:#d9d5e0;--paper:#fff;--link:#3538c9;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.55 "Schibsted Grotesk",system-ui,sans-serif}
+a{color:var(--link);text-underline-offset:.16em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(20px,4vw)}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;padding-top:26px}
+.top .who{font-weight:700;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:20px}
+.top nav a{color:var(--ink)}
+.intro{padding-top:clamp(44px,8vw,92px);padding-bottom:clamp(32px,5vw,56px)}
+h1{margin:0;font-weight:800;font-size:clamp(2.6rem,8.4vw,5.6rem);line-height:1;letter-spacing:-.035em;max-width:11ch}
+.intro p{margin:22px 0 0;font-size:1.2rem;color:var(--soft);max-width:36ch}
+h2{margin:0 0 14px;font-weight:800;font-size:1.9rem;line-height:1.15;letter-spacing:-.02em}
+section.plain{padding:clamp(44px,7vw,80px) 0 0}
+
+/* Each app gets a full-width panel in its own colours and typeface. */
+.app{display:block;overflow:hidden}
+.gemloom{background:#5a1640;color:#fff}
+.gemloom .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,6vw,80px);align-items:center}
+.gemloom .copy{padding:clamp(40px,6vw,72px) 0}
+.gemloom .icon{display:block;width:88px;height:88px;border-radius:20px}
+.gemloom h2{font:600 clamp(3rem,8vw,5rem)/1 Fredoka,"Schibsted Grotesk",sans-serif;letter-spacing:0;margin:20px 0 14px}
+.gemloom p{margin:0;font-size:1.2rem;max-width:32ch;color:#ffdcea}
+.gemloom .get{display:inline-block;margin:28px 0 22px;padding:15px 26px;border-radius:16px;background:#ffcf4a;color:#3a0c28;font-weight:700;text-decoration:none}
+.gemloom .get:hover{background:#ffdb75}
+.gemloom .more{display:flex;gap:22px;font-size:1rem}
+.gemloom .more a{color:#fff}
+.gemloom :focus-visible{outline-color:#ffcf4a}
+.gemloom .play{align-self:end;justify-self:center;width:min(100%,340px);aspect-ratio:9/14.2;overflow:hidden;border:10px solid #26051a;border-bottom:0;border-radius:44px 44px 0 0;background:#3a0c28;margin-top:clamp(32px,5vw,56px)}
+.gemloom video{display:block;width:100%;height:auto}
+
+.rows{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.rows li{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.rows b{flex:1 1 180px;font-weight:700}
+footer.wrap{padding-top:clamp(48px,7vw,80px);padding-bottom:40px;color:var(--soft);font-size:1rem}
+
+/* Policy and support pages */
+.doc{max-width:720px;margin:0 auto;padding:clamp(36px,6vw,64px) 20px 0}
+.doc h1{font-size:clamp(2.2rem,7vw,3.4rem);max-width:none}
+.doc .meta{color:var(--soft);margin:14px 0 0}
+.doc h2{margin:56px 0 10px}
+.doc h3{margin:28px 0 4px;font-size:1.12rem;font-weight:700}
+.doc p{margin:0 0 12px}
+.doc ul{padding-left:1.2em}
+.doc li{margin:4px 0}
+
+@media(max-width:720px){
+ .rows b{flex-basis:100%}
+ .gemloom .wrap{grid-template-columns:1fr;gap:0}
+ .gemloom .copy{padding-bottom:0}
+ .gemloom .play{width:min(78%,300px);aspect-ratio:9/12.5}
+}
