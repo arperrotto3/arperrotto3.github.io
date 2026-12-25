@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossfoot Advisory: AI agent access reviews</title>
+<meta name="description" content="Crossfoot Advisory finds the AI agents in your systems, tests what each one can do, and tells you what to fix first. Fixed prices from $2,000.">
+<!-- Remove the next line when the name and domain are final and you want Google to list the site. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:title" content="Know what your AI agents can touch">
+<meta property="og:description" content="Fixed-price reviews of what AI agents can access, by Crossfoot Advisory.">
+<meta property="og:image" content="https://arperrotto3.github.io/crossfoot/share.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main content</a>
+<header class="top wrap">
+  <a class="logo" href="#main"><img src="logo.svg" alt="Crossfoot Advisory" width="172" height="40"></a>
+  <nav aria-label="Main">
+    <a href="#checks">What we check</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#about">About</a>
+    <a class="btn small" href="#book">Book a call</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Know what your AI agents can touch.</h1>
+    <p class="lead">We find the AI agents in your email, customer and finance systems. Then we test what each one can do and tell you what to fix first.</p>
+    <p class="actions"><a class="btn" href="#book">Book a 20-minute call</a><a class="text" href="#pricing">See prices</a></p>
+  </div>
+
+  <div class="sheet" id="sheet" data-view="systems">
+    <div class="sheet-head">
+      <p id="sheet-title">What each agent can use <span>Sample data from a made-up company</span></p>
+      <div class="switch" role="group" aria-label="Choose a view">
+        <button type="button" data-view="list" aria-pressed="false">The company’s list</button>
+        <button type="button" data-view="systems" aria-pressed="true">What the systems show</button>
+      </div>
+    </div>
+    <table aria-labelledby="sheet-title">
+      <thead><tr><th scope="col">Agent</th><th scope="col">Email</th><th scope="col">Files</th><th scope="col">Customers</th><th scope="col">Payments</th><th scope="col">Logins</th><th scope="col">Total</th></tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot><tr id="totals"></tr></tfoot>
+    </table>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="why wrap">
+  <h2>82% of organizations surveyed found AI agents they didn’t know they had.</h2>
+  <div>
+    <p>In the same survey, 65% reported at least one incident involving an AI agent in the past year. The <a href="https://cloudsecurityalliance.org/press-releases/2026/04/21/new-cloud-security-alliance-survey-reveals-82-of-enterprises-have-unknown-ai-agents-in-their-environments">Cloud Security Alliance</a> published it in April 2026. It covered 418 IT and security professionals. Token Security, which sells in this market, paid for it.</p>
+    <p>Agents get missed because many sign in as a person or through a shared account. A normal user access review walks right past them.</p>
+  </div>
+</section>
+
+<section class="wrap" id="checks">
+  <h2>Eight checks on every agent</h2>
+  <p class="intro">Each check has a yes or no answer, backed by a record from your own systems.</p>
+  <table class="checks">
+    <thead><tr><th scope="col">Check</th><th scope="col">What we ask</th><th scope="col">What a problem looks like</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Owner</th><td>Is one named person responsible for it?</td><td>The person who built it changed jobs, and nobody took over.</td></tr>
+      <tr><th scope="row">Approval</th><td>Did someone approve it before it went live?</td><td>It went live in March. The approval is dated June.</td></tr>
+      <tr><th scope="row">Own login</th><td>Does it have an account of its own?</td><td>It signs in as the finance manager, so the log blames her.</td></tr>
+      <tr><th scope="row">Right access</th><td>Can it do only what was approved?</td><td>It was approved to read one folder. It can read them all.</td></tr>
+      <tr><th scope="row">Human sign-off</th><td>Does a person approve what it sends, pays or changes?</td><td>Refunds go out with nobody’s name on them.</td></tr>
+      <tr><th scope="row">Activity log</th><td>Can you see what it did, and how far back?</td><td>The log keeps one week. The question is about last quarter.</td></tr>
+      <tr><th scope="row">Key age</th><td>Are its keys and passwords changed on time?</td><td>One key has worked since 2023 and sits in a shared file.</td></tr>
+      <tr><th scope="row">Off switch</th><td>Can you turn it off, and has anyone tried?</td><td>It misbehaves on a Saturday, and nobody knows how to stop it.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="wrap how" id="how">
+  <h2>Three weeks, start to finish</h2>
+  <ol class="weeks">
+    <li><b>Week 1</b><h3>Set the scope</h3><p>We agree on the systems and the rules in a 60&#8209;minute call. Your team then sends a short list of read-only exports.</p></li>
+    <li><b>Week 2</b><h3>Find and test</h3><p>We compare your list with the exports, run the eight checks, and confirm each problem with the agent’s owner.</p></li>
+    <li><b>Week 3</b><h3>Report</h3><p>You get the findings in order of risk, a fix list with owners and dates, and a 45&#8209;minute walkthrough.</p></li>
+  </ol>
+  <p class="need"><b>What it takes from you:</b> about 4 to 6 hours of your team’s time in total. We never need passwords, admin access or changes to live systems.</p>
+</section>
+
+<section class="wrap" id="pricing">
+  <h2>Fixed prices</h2>
+  <p class="intro">Half is due at the start and half when you get the report.</p>
+  <div class="prices">
+    <article>
+      <h3>Agent inventory</h3>
+      <p class="amount">$2,000</p>
+      <p>A list of the AI agents we find in up to 3 systems, with the owner, login and access of each one.</p>
+      <p class="fit">Good if you don’t have a list yet.</p>
+    </article>
+    <article class="main-offer">
+      <h3>Agent access review</h3>
+      <p class="amount">$4,500</p>
+      <p>The inventory, plus all eight checks on up to 15 agents. You also get ranked findings, a fix list, a walkthrough and an evidence file for your auditor.</p>
+      <p class="fit">Good if an auditor, customer or board member is asking.</p>
+    </article>
+    <article>
+      <h3>Quarterly check-in</h3>
+      <p class="amount">$1,500 <span>per quarter</span></p>
+      <p>After a review, we look for new agents and changed access, and we track what has been fixed.</p>
+      <p class="fit">Good if new agents keep appearing.</p>
+    </article>
+  </div>
+  <p class="extra">If we find more than 15 agents, we still list them all. Testing each extra one costs $150, and only if you say yes first.</p>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <img src="mark-white.svg" alt="" width="150" height="150">
+    <div>
+      <h2>Crossfoot is Tony Perrotto</h2>
+      <p>Tony is an IT auditor. His work covers access management, change management, application controls and Sarbanes-Oxley (SOX) testing, and it includes time at a Big Four accounting firm. You work with him from the first call to the final report.</p>
+      <p><b>Why the name?</b> To crossfoot a table is to add it across, add it down, and make sure both totals meet at the same number. We check agents the same way: your list against your systems, then your systems against your list.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap faq" id="questions">
+  <h2>Common questions</h2>
+  <div>
+    <details><summary>Is this an audit?</summary><p>No. It’s an advisory review. It isn’t an audit opinion or a certification, but the evidence file is organized so your auditor can use it.</p></details>
+    <details><summary>Will you find every agent?</summary><p>Nobody can promise that. We find agents that leave a trace in the systems we review, and the report says what we couldn’t check.</p></details>
+    <details><summary>Which systems do you cover?</summary><p>Microsoft 365, Salesforce and most finance systems. If yours is something else, ask on the call.</p></details>
+    <details><summary>What happens to our data?</summary><p>Our contract says where your files are kept, who can see them and when they’re deleted. We won’t put them into an AI tool unless you agree in writing.</p></details>
+    <details><summary>We only have a few agents. Is it worth it?</summary><p>Maybe not. If you can answer the eight questions yourself, you don’t need us, and we’ll say so on the call.</p></details>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <div class="wrap">
+    <div class="book-copy">
+      <h2>Book a 20&#8209;minute call</h2>
+      <p>It’s free. We’ll talk about which agents you have and whether a review makes sense.</p>
+      <p>Pick a time and send the request. Tony confirms by email, and your time is set once he does.</p>
+      <p>Rather write? <a href="mailto:arperrotto3@gmail.com">arperrotto3@gmail.com</a></p>
+    </div>
+    <div id="booking" class="booking">
+      <noscript><p>The calendar needs JavaScript. You can email <a href="mailto:arperrotto3@gmail.com">arperrotto3@gmail.com</a> with two times that suit you.</p></noscript>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p><b>Crossfoot Advisory</b><br><a href="mailto:arperrotto3@gmail.com">arperrotto3@gmail.com</a></p>
+  <p>Crossfoot provides advisory reviews, not audit opinions or certifications. This page sets no cookies and has no trackers.</p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
