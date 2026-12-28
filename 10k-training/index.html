@@ -253,21 +253,21 @@ const THEMES = {
   14:"Race week"
 };
 const LIFTS = {
-  1:{name:"Push day", tag:"Chest · shoulders · triceps", mins:35, ex:[
+  2:{name:"Push day", tag:"Chest · shoulders · triceps", mins:35, ex:[
     "Dumbbell bench or floor press — 4 × 8–10",
     "Seated dumbbell shoulder press — 3 × 8–10",
     "Dumbbell fly — 3 × 12",
     "Lateral raise — 3 × 12–15",
     "Overhead triceps extension — 3 × 12",
     "Triceps kickback — 2 × 12"]},
-  3:{name:"Pull day", tag:"Back · biceps · rear delts", mins:35, ex:[
+  4:{name:"Pull day", tag:"Back · biceps · rear delts", mins:35, ex:[
     "Bent-over dumbbell row — 4 × 8–10",
     "Single-arm row — 3 × 10 per side",
     "Reverse fly — 3 × 12",
     "Dumbbell curl — 3 × 10",
     "Hammer curl — 3 × 12",
     "Dumbbell shrug — 2 × 15"]},
-  5:{name:"Full upper (lighter)", tag:"Everything, easy on the legs before the long run", mins:30, ex:[
+  0:{name:"Full upper (lighter)", tag:"Everything, kept light the day after your long run", mins:30, ex:[
     "Dumbbell press — 3 × 10",
     "Bent-over row — 3 × 10",
     "Shoulder press — 3 × 10",
@@ -333,15 +333,15 @@ const ORDER = [];     // keys in order
     let day;
     if(key === fmt(RACE)){
       day = {type:"race", title:"RACE DAY — Cooper River Bridge Run 10K", sub:"8:00 AM · Mount Pleasant → Charleston", steps:RACE_INFO, tips:[]};
-    } else if(dow === 0){
-      day = {type:"rest", title:"Rest & recover", sub:"Easy walk, stretch, foam roll. Prep meals for the week.", steps:["Gentle 20–30 min walk (optional, counts toward steps)","10 min stretching or foam rolling","Look ahead: lay out Monday's workout"], tips:[]};
-    } else if(dow === 5 && week === 14){
+    } else if(dow === 5 && week !== 14){
+      day = {type:"rest", title:"Rest & recover", sub:"No hard workout. Easy walk, stretch, foam roll.", steps:["Gentle 20–30 min walk (optional, counts toward steps)","10 min stretching or foam rolling","Lay out your gear for tomorrow's long run"], tips:[]};
+    } else if(dow === 5){
       day = {type:"rest", title:"Rest — race eve", sub:"Feet up. Hydrate, light stretching, pack your gear.", steps:["Lay out shoes, bib, clothes, watch","Pick a familiar dinner; hydrate through the day","Early bedtime — lights out by 9:30"], tips:[]};
     } else if(LIFTS[dow]){
       const L = LIFTS[dow];
       day = {type:"lift", title:L.name, sub:"≈ "+L.mins+" min · "+L.tag, steps:L.ex, tips:["Home dumbbells. Pick a weight where the last 2 reps are hard but clean.","Rest 60–90 sec between sets."]};
     } else {
-      const idx = dow===2?0:dow===4?1:2;
+      const idx = dow===1?0:dow===3?1:2;
       day = buildRun(RUNS[week][idx], week, dow);
     }
     day.date = key; day.week = week; day.dow = dow; day.theme = THEMES[week];
