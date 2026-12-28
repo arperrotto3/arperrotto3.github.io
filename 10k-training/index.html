@@ -61,12 +61,13 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .navs .iconbtn:disabled{opacity:.35;cursor:default}
 .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .dow div{font-size:11px;font-weight:700;color:var(--muted);text-align:center;letter-spacing:.06em;text-transform:uppercase;padding-bottom:4px}
-.cell{position:relative;min-height:84px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:6px 7px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:transform .12s,border-color .12s}
+.cell{position:relative;min-height:104px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:6px 7px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:transform .12s,border-color .12s}
 .cell.blank{background:transparent;border-color:transparent;pointer-events:none}
 .cell.off{opacity:.38;pointer-events:none}
 button.cell:hover{transform:translateY(-1px);border-color:var(--accent)}
 .cell .n{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .cell .t{font-size:11px;font-weight:700;line-height:1.15;margin-top:2px}
+.cell .s{font-size:10.5px;line-height:1.2;color:var(--muted);margin-top:2px;font-weight:500}
 .cell .p{height:4px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
 .cell .p i{display:block;height:100%;background:var(--ok);transition:width .3s}
 .cell.run{background:var(--run-bg)} .cell.run .t{color:var(--run)}
@@ -144,6 +145,7 @@ details.more p{margin:0 0 12px;font-size:14px}
   .cal{padding:12px 8px}
   .cell{min-height:62px;padding:4px;border-radius:9px}
   .cell .t{font-size:9px;margin-top:0}
+  .cell .s{display:none}
   .cell .n{font-size:12px}
   .grid,.dow{gap:4px}
   #overlay{align-items:flex-end;padding:0}
@@ -201,6 +203,7 @@ details.more p{margin:0 0 12px;font-size:14px}
     <button class="btn danger" id="resetBtn">Reset all progress</button>
     <input type="file" id="importFile" accept="application/json" hidden>
   </div>
+  <p class="note" style="margin-top:6px"><b>Plan version 3</b> · updated Dec 28, 2026 · runs Mon/Wed/Sat · lifts Tue/Thu/Sun · rest Fri. If you still see Monday as a lift, refresh the page (or close and reopen it).</p>
   <p class="note">Progress saves automatically in this browser on this device. If you use the site in Safari and also from a Home Screen icon (or on another device), they keep separate progress — pick one, or use Export/Import to move it. This plan is a general guide, not medical advice: if something hurts (not just tired), back off and check with a doctor.</p>
 </div>
 
@@ -294,11 +297,13 @@ function buildRun(spec, weekNo, dow){
     return {
       type:"run",
       title: (long ? "Long run" : "Run") + " · " + spec.reps + " × " + spec.run + " min jog",
+      short: spec.reps + " × " + spec.run + " min jog, " + spec.walk + " walk",
       sub: "≈ " + mins(total) + " total · jog " + spec.run + " min / walk " + spec.walk + " min",
       steps:[
         "Warm up: 5 min brisk walk",
-        spec.reps + " rounds: jog " + spec.run + " min, then walk " + spec.walk + " min",
-        "Cool down: 5 min easy walk, then stretch calves, quads and hips"
+        "Repeat " + spec.reps + " times: jog " + spec.run + " min, then walk " + spec.walk + " min (on the last round, skip the walk and go straight into your cool-down)",
+        "Cool down: 5 min easy walk, then stretch calves, quads and hips",
+        "Total: about " + mins(total) + " (" + spec.reps*spec.run + " min jogging, " + (mins(total).replace(" min","")*1 - spec.reps*spec.run) + " min walking)"
       ],
       tips:["Pace: you should be able to talk in full sentences. If you can't, slow down.",
             "Missed a day? Just pick up with the next workout — don't double up."]
@@ -313,10 +318,12 @@ function buildRun(spec, weekNo, dow){
   return {
     type:"run",
     title: (long ? "Long run" : "Run") + " · " + spec.min + " min" + (spec.note==="easy" ? " easy" : ""),
+    short: spec.min + " min nonstop" + (spec.note==="hill" ? " + hills" : spec.note==="easy" ? " (easy)" : ""),
     sub: "≈ " + mins(total) + " total · conversational pace",
     steps:["Warm up: 5 min brisk walk",
            spec.min + " min easy running" + (long ? " (walk breaks are fine)" : ""),
-           "Cool down: 5 min easy walk, then stretch"],
+           "Cool down: 5 min easy walk, then stretch",
+           "Total: about " + mins(total)],
     tips:[tip, "Missed a day? Just pick up with the next workout — don't double up."]
   };
 }
@@ -332,19 +339,19 @@ const ORDER = [];     // keys in order
     const key = fmt(d);
     let day;
     if(key === fmt(RACE)){
-      day = {type:"race", title:"RACE DAY — Cooper River Bridge Run 10K", sub:"8:00 AM · Mount Pleasant → Charleston", steps:RACE_INFO, tips:[]};
+      day = {short:"10K · 8:00 AM", type:"race", title:"RACE DAY — Cooper River Bridge Run 10K", sub:"8:00 AM · Mount Pleasant → Charleston", steps:RACE_INFO, tips:[]};
     } else if(dow === 5 && week !== 14){
       day = {type:"rest", title:"Rest & recover", sub:"No hard workout. Easy walk, stretch, foam roll.", steps:["Gentle 20–30 min walk (optional, counts toward steps)","10 min stretching or foam rolling","Lay out your gear for tomorrow's long run"], tips:[]};
     } else if(dow === 5){
       day = {type:"rest", title:"Rest — race eve", sub:"Feet up. Hydrate, light stretching, pack your gear.", steps:["Lay out shoes, bib, clothes, watch","Pick a familiar dinner; hydrate through the day","Early bedtime — lights out by 9:30"], tips:[]};
     } else if(LIFTS[dow]){
       const L = LIFTS[dow];
-      day = {type:"lift", title:L.name, sub:"≈ "+L.mins+" min · "+L.tag, steps:L.ex, tips:["Home dumbbells. Pick a weight where the last 2 reps are hard but clean.","Rest 60–90 sec between sets."]};
+      day = {short:L.mins+" min · "+L.ex.length+" exercises", type:"lift", title:L.name, sub:"≈ "+L.mins+" min · "+L.tag, steps:L.ex, tips:["Home dumbbells. Pick a weight where the last 2 reps are hard but clean.","Rest 60–90 sec between sets."]};
     } else {
       const idx = dow===1?0:dow===3?1:2;
       day = buildRun(RUNS[week][idx], week, dow);
     }
-    day.date = key; day.week = week; day.dow = dow; day.theme = THEMES[week];
+    day.short = day.short || ""; day.date = key; day.week = week; day.dow = dow; day.theme = THEMES[week];
     PLAN[key] = day; ORDER.push(key);
   }
 })();
@@ -415,8 +422,8 @@ function checklistHTML(key){
       <span class="ico">${i}</span>
     </button>`;
   const details = day.steps.length ? `
-    <details class="more" ${day.type==="race"?"open":""}>
-      <summary>${day.type==="lift"?"Exercises":day.type==="race"?"Race-day game plan":"Workout details"}</summary>
+    <details class="more" open>
+      <summary>${day.type==="lift"?"Exercises":day.type==="race"?"Race-day game plan":day.type==="run"?"Full run breakdown":"What to do"}</summary>
       <ul>${day.steps.map(s=>`<li>${s}</li>`).join("")}</ul>
       ${day.tips.length?`<p style="color:var(--muted)">${day.tips.join("<br>")}</p>`:""}
     </details>` : "";
@@ -497,7 +504,7 @@ function renderCal(){
     const n = doneCount(k);
     html+=`<button class="cell ${day.type} ${k===tk?"today":""} ${n===6?"full":""}" data-open="${k}" aria-label="${longDate(k)}, ${day.title}, ${n} of 6 done">
       <div class="n"><span>${d}</span><span class="chk">✓</span></div>
-      <div><div class="t">${shortTitle(day)}</div><div class="p"><i style="width:${n/6*100}%"></i></div></div></button>`;
+      <div><div class="t">${shortTitle(day)}</div><div class="s">${day.short}</div><div class="p"><i style="width:${n/6*100}%"></i></div></div></button>`;
   }
   document.getElementById("grid").innerHTML = html;
 }
