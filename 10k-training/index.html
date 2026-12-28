@@ -203,7 +203,7 @@ details.more p{margin:0 0 12px;font-size:14px}
     <button class="btn danger" id="resetBtn">Reset all progress</button>
     <input type="file" id="importFile" accept="application/json" hidden>
   </div>
-  <p class="note" style="margin-top:6px"><b>Plan version 3</b> · updated Dec 28, 2026 · runs Mon/Wed/Sat · lifts Tue/Thu/Sun · rest Fri. If you still see Monday as a lift, refresh the page (or close and reopen it).</p>
+  <p class="note" style="margin-top:6px"><b>Plan version 4</b> · updated Dec 28, 2026 · runs Mon/Wed/Sat · lifts Tue/Thu/Sun · rest Fri. If you still see Monday as a lift, refresh the page (or close and reopen it).</p>
   <p class="note">Progress saves automatically in this browser on this device. If you use the site in Safari and also from a Home Screen icon (or on another device), they keep separate progress — pick one, or use Export/Import to move it. This plan is a general guide, not medical advice: if something hurts (not just tired), back off and check with a doctor.</p>
 </div>
 
@@ -224,7 +224,7 @@ const co = (min, note) => ({kind:"co", min, note: note || ""});
 
 // [Tue, Thu, Sat] per week
 const RUNS = {
-  1:[iv(6,2,2), iv(6,2,2), iv(7,2,2)],
+  1:[iv(6,2,2), iv(5,3,2), iv(6,3,2)],
   2:[iv(5,3,2), iv(5,3,2), iv(6,3,2)],
   3:[iv(4,5,2), iv(4,5,2), iv(5,5,2)],
   4:[iv(3,8,2), iv(3,8,2), iv(3,10,2)],
